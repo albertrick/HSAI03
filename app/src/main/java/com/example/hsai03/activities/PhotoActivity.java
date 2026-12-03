@@ -12,6 +12,7 @@ import com.example.hsai03.MasterActivity;
 import com.example.hsai03.R;
 
 public class PhotoActivity extends MasterActivity {
+    private final String TAG = "PhotoActivity";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
