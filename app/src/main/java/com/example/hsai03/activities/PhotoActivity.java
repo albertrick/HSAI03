@@ -1,5 +1,6 @@
 package com.example.hsai03.activities;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.ProgressDialog;
 import android.content.Intent;
@@ -7,6 +8,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
@@ -17,6 +19,9 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -38,6 +43,9 @@ import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 public class PhotoActivity extends MasterActivity {
     private final String TAG = "PhotoActivity";
@@ -50,6 +58,26 @@ public class PhotoActivity extends MasterActivity {
     private static final int REQUEST_READ_EXTERNAL_STORAGE_PERMISSION = 102;
     private static final int REQUEST_FULL_IMAGE_CAPTURE = 202;
 
+    // 1. מחליף את onRequestPermissionsResult ומטפל בכל ההרשאות יחד
+    private final ActivityResultLauncher<String[]> requestPermissionsLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),
+                    new ActivityResultCallback<Map<String, Boolean>>() {
+                        @Override
+                        public void onActivityResult(Map<String, Boolean> result) {
+                            Boolean cameraGranted = result.get(Manifest.permission.CAMERA);
+                            if (Boolean.FALSE.equals(cameraGranted)) {
+                                Toast.makeText(PhotoActivity.this, "Camera permission denied", Toast.LENGTH_SHORT).show();
+                            }
+
+                            // בדיקת הרשאת האחסון/תמונות הרלוונטית לגרסת האנדרואיד
+                            String storagePermission = getStoragePermission();
+                            Boolean storageGranted = result.get(storagePermission);
+                            if (Boolean.FALSE.equals(storageGranted)) {
+                                Toast.makeText(PhotoActivity.this, "Storage/Images permission denied", Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                    });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -61,8 +89,10 @@ public class PhotoActivity extends MasterActivity {
         FirebaseAppCheck firebaseAppCheck = FirebaseAppCheck.getInstance();
         firebaseAppCheck.installAppCheckProviderFactory(
                 DebugAppCheckProviderFactory.getInstance());
-
         geminiManager = GeminiManager.getInstance(this);
+
+        // 2. קריאה לבדיקה ב-onCreate במקום ב-onResume כדי למנוע לולאה אינסופית
+        checkAndRequestPermissions();
     }
 
     private void initViews() {
@@ -71,15 +101,33 @@ public class PhotoActivity extends MasterActivity {
         tVRecipe.setMovementMethod(new ScrollingMovementMethod());
     }
 
+    private void checkAndRequestPermissions() {
+        List<String> permissionsToRequest = new ArrayList<>();
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, new String[]{android.Manifest.permission.CAMERA}, REQUEST_CAMERA_PERMISSION);
+        // בדיקת הרשאת מצלמה
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                != PackageManager.PERMISSION_GRANTED) {
+            permissionsToRequest.add(Manifest.permission.CAMERA);
         }
-        if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, new String[]{android.Manifest.permission.READ_EXTERNAL_STORAGE}, REQUEST_READ_EXTERNAL_STORAGE_PERMISSION);
+
+        // בדיקת הרשאת תמונות/אחסון בהתאם לגרסת המכשיר
+        String storagePermission = getStoragePermission();
+        if (ContextCompat.checkSelfPermission(this, storagePermission)
+                != PackageManager.PERMISSION_GRANTED) {
+            permissionsToRequest.add(storagePermission);
+        }
+
+        // שליחת כל ההרשאות החסרות בבקשה אחת מרוכזת
+        if (!permissionsToRequest.isEmpty()) {
+            requestPermissionsLauncher.launch(permissionsToRequest.toArray(new String[0]));
+        }
+    }
+
+    private String getStoragePermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return Manifest.permission.READ_MEDIA_IMAGES;
+        } else {
+            return Manifest.permission.READ_EXTERNAL_STORAGE;
         }
     }
 
@@ -114,6 +162,7 @@ public class PhotoActivity extends MasterActivity {
      * @param view The view that was clicked.
      */
     public void photoPrompt(View view) {
+        checkAndRequestPermissions();
         String filename = "tempfile";
         File storageDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
         try {
