@@ -54,29 +54,7 @@ public class PhotoActivity extends MasterActivity {
     private String currentPath;
     private Bitmap imageBitmap;
     private GeminiManager geminiManager;
-    private static final int REQUEST_CAMERA_PERMISSION = 101;
-    private static final int REQUEST_READ_EXTERNAL_STORAGE_PERMISSION = 102;
     private static final int REQUEST_FULL_IMAGE_CAPTURE = 202;
-
-    // 1. מחליף את onRequestPermissionsResult ומטפל בכל ההרשאות יחד
-    private final ActivityResultLauncher<String[]> requestPermissionsLauncher =
-            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),
-                    new ActivityResultCallback<Map<String, Boolean>>() {
-                        @Override
-                        public void onActivityResult(Map<String, Boolean> result) {
-                            Boolean cameraGranted = result.get(Manifest.permission.CAMERA);
-                            if (Boolean.FALSE.equals(cameraGranted)) {
-                                Toast.makeText(PhotoActivity.this, "Camera permission denied", Toast.LENGTH_SHORT).show();
-                            }
-
-                            // בדיקת הרשאת האחסון/תמונות הרלוונטית לגרסת האנדרואיד
-                            String storagePermission = getStoragePermission();
-                            Boolean storageGranted = result.get(storagePermission);
-                            if (Boolean.FALSE.equals(storageGranted)) {
-                                Toast.makeText(PhotoActivity.this, "Storage/Images permission denied", Toast.LENGTH_SHORT).show();
-                            }
-                        }
-                    });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -91,7 +69,6 @@ public class PhotoActivity extends MasterActivity {
                 DebugAppCheckProviderFactory.getInstance());
         geminiManager = GeminiManager.getInstance(this);
 
-        // 2. קריאה לבדיקה ב-onCreate במקום ב-onResume כדי למנוע לולאה אינסופית
         checkAndRequestPermissions();
     }
 
@@ -99,60 +76,6 @@ public class PhotoActivity extends MasterActivity {
         iV = findViewById(R.id.iV);
         tVRecipe = findViewById(R.id.tVRecipe);
         tVRecipe.setMovementMethod(new ScrollingMovementMethod());
-    }
-
-    private void checkAndRequestPermissions() {
-        List<String> permissionsToRequest = new ArrayList<>();
-
-        // בדיקת הרשאת מצלמה
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
-                != PackageManager.PERMISSION_GRANTED) {
-            permissionsToRequest.add(Manifest.permission.CAMERA);
-        }
-
-        // בדיקת הרשאת תמונות/אחסון בהתאם לגרסת המכשיר
-        String storagePermission = getStoragePermission();
-        if (ContextCompat.checkSelfPermission(this, storagePermission)
-                != PackageManager.PERMISSION_GRANTED) {
-            permissionsToRequest.add(storagePermission);
-        }
-
-        // שליחת כל ההרשאות החסרות בבקשה אחת מרוכזת
-        if (!permissionsToRequest.isEmpty()) {
-            requestPermissionsLauncher.launch(permissionsToRequest.toArray(new String[0]));
-        }
-    }
-
-    private String getStoragePermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            return Manifest.permission.READ_MEDIA_IMAGES;
-        } else {
-            return Manifest.permission.READ_EXTERNAL_STORAGE;
-        }
-    }
-
-    /**
-     * onRequestPermissionsResult method
-     * <p> Method triggered by other activities returning result of permissions request
-     * </p>
-     *
-     * @param requestCode the request code triggered the activity
-     * @param permissions the array of permissions granted
-     * @param grantResults the array of permissions granted
-     */
-    @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == REQUEST_CAMERA_PERMISSION) {
-            if (!(grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED)) {
-                Toast.makeText(this, "Camera permission denied", Toast.LENGTH_SHORT).show();
-            }
-        }
-        if (requestCode == REQUEST_READ_EXTERNAL_STORAGE_PERMISSION) {
-            if (!(grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED)) {
-                Toast.makeText(this, "External storage permission denied", Toast.LENGTH_SHORT).show();
-            }
-        }
     }
 
     /**

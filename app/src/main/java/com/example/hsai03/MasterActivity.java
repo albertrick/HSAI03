@@ -1,14 +1,22 @@
 package com.example.hsai03;
 
+import android.Manifest;
 import android.app.ActivityManager;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.example.hsai03.activities.ChatActivity;
 import com.example.hsai03.activities.FileActivity;
@@ -17,14 +25,64 @@ import com.example.hsai03.activities.MainActivity;
 import com.example.hsai03.activities.PhotoActivity;
 import com.example.hsai03.activities.PhotosActivity;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class MasterActivity extends AppCompatActivity {
     private static final String TAG = "MasterActivity";
+    protected final ActivityResultLauncher<String[]> requestPermissionsLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),
+                    new ActivityResultCallback<Map<String, Boolean>>() {
+                        @Override
+                        public void onActivityResult(Map<String, Boolean> result) {
+                            Boolean cameraGranted = result.get(Manifest.permission.CAMERA);
+                            if (Boolean.FALSE.equals(cameraGranted)) {
+                                Toast.makeText(MasterActivity.this, "Camera permission denied", Toast.LENGTH_SHORT).show();
+                            }
+
+                            // בדיקת הרשאת האחסון/תמונות הרלוונטית לגרסת האנדרואיד
+                            String storagePermission = getStoragePermission();
+                            Boolean storageGranted = result.get(storagePermission);
+                            if (Boolean.FALSE.equals(storageGranted)) {
+                                Toast.makeText(MasterActivity.this, "Storage/Images permission denied", Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                    });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+    }
+
+    protected void checkAndRequestPermissions() {
+        List<String> permissionsToRequest = new ArrayList<>();
+
+        // Camera permission check
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                != PackageManager.PERMISSION_GRANTED) {
+            permissionsToRequest.add(Manifest.permission.CAMERA);
+        }
+
+        // Checking photo/storage permissions based on the device version
+        String storagePermission = getStoragePermission();
+        if (ContextCompat.checkSelfPermission(this, storagePermission)
+                != PackageManager.PERMISSION_GRANTED) {
+            permissionsToRequest.add(storagePermission);
+        }
+
+        // Sending all missing permissions in a single, consolidated request
+        if (!permissionsToRequest.isEmpty()) {
+            requestPermissionsLauncher.launch(permissionsToRequest.toArray(new String[0]));
+        }
+    }
+
+    private String getStoragePermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return Manifest.permission.READ_MEDIA_IMAGES;
+        } else {
+            return Manifest.permission.READ_EXTERNAL_STORAGE;
+        }
     }
 
     @Override
