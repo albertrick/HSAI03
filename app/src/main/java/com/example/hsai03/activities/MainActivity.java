@@ -34,9 +34,8 @@ public class MainActivity extends MasterActivity {
 
         FirebaseApp.initializeApp(this);
         FirebaseAppCheck firebaseAppCheck = FirebaseAppCheck.getInstance();
-        firebaseAppCheck.installAppCheckProviderFactory(
-                DebugAppCheckProviderFactory.getInstance());
-
+        firebaseAppCheck
+                .installAppCheckProviderFactory(DebugAppCheckProviderFactory.getInstance());
         geminiManager = GeminiManager.getInstance(this);
     }
 
@@ -58,6 +57,7 @@ public class MainActivity extends MasterActivity {
         String language = eTLanguage.getText().toString();
         String words = eTWords.getText().toString();
         if (language.isEmpty() || words.isEmpty()) {
+            Log.e(TAG, "One of the fields was empty");
             tVResult.setText("Please enter both language and words.");
         } else {
             InputMethodManager imm = (InputMethodManager) this.getSystemService(Context.INPUT_METHOD_SERVICE);
@@ -74,14 +74,15 @@ public class MainActivity extends MasterActivity {
                         @Override
                         public void onSuccess(String result) {
                             pD.dismiss();
+                            Log.i(TAG, "textPrompt/ Response Arrived OK");
                             tVResult.setText(result);
                         }
 
                         @Override
                         public void onFailure(Throwable error) {
                             pD.dismiss();
-                            tVResult.setText("Failed prompting Gemini");
                             Log.e(TAG, "textPrompt/ Error: " + error.getMessage());
+                            tVResult.setText("Failed prompting Gemini");
                         }
                     });
         }

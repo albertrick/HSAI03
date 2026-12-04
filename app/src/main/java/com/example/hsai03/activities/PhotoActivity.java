@@ -51,7 +51,7 @@ public class PhotoActivity extends MasterActivity {
     private final String TAG = "PhotoActivity";
     private ImageView iV;
     private TextView tVRecipe;
-    private String currentPath;
+    private String imagePath;
     private Bitmap imageBitmap;
     private GeminiManager geminiManager;
     private static final int REQUEST_FULL_IMAGE_CAPTURE = 202;
@@ -65,8 +65,8 @@ public class PhotoActivity extends MasterActivity {
 
         FirebaseApp.initializeApp(this);
         FirebaseAppCheck firebaseAppCheck = FirebaseAppCheck.getInstance();
-        firebaseAppCheck.installAppCheckProviderFactory(
-                DebugAppCheckProviderFactory.getInstance());
+        firebaseAppCheck
+                .installAppCheckProviderFactory(DebugAppCheckProviderFactory.getInstance());
         geminiManager = GeminiManager.getInstance(this);
 
         checkAndRequestPermissions();
@@ -90,7 +90,7 @@ public class PhotoActivity extends MasterActivity {
         File storageDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
         try {
             File imgFile = File.createTempFile(filename,".jpg",storageDir);
-            currentPath = imgFile.getAbsolutePath();
+            imagePath = imgFile.getAbsolutePath();
             Uri imageUri = FileProvider.getUriForFile(PhotoActivity.this,"com.example.hsai03.fileprovider",imgFile);
             Intent takePicIntent = new Intent();
             takePicIntent.setAction(MediaStore.ACTION_IMAGE_CAPTURE);
@@ -118,7 +118,7 @@ public class PhotoActivity extends MasterActivity {
         super.onActivityResult(requestCode, resultCode, data_back);
         if ((resultCode == Activity.RESULT_OK)
                 && (requestCode == REQUEST_FULL_IMAGE_CAPTURE)) {
-            imageBitmap = BitmapFactory.decodeFile(currentPath);
+            imageBitmap = BitmapFactory.decodeFile(imagePath);
             iV.setImageBitmap(imageBitmap);
             ProgressDialog pD = new ProgressDialog(this);
             pD.setTitle("Sent Prompt");
@@ -131,14 +131,15 @@ public class PhotoActivity extends MasterActivity {
                         @Override
                         public void onSuccess(String result) {
                             pD.dismiss();
+                            Log.i(TAG, "onActivityResult/ Response arrived OK");
                             tVRecipe.setText(result);
                         }
 
                         @Override
                         public void onFailure(Throwable error) {
                             pD.dismiss();
-                            tVRecipe.setText("Error: " + error.getMessage());
                             Log.e(TAG, "onActivityResult/ Error: " + error.getMessage());
+                            tVRecipe.setText("Error: " + error.getMessage());
                         }
                     });
         }
