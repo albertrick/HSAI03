@@ -70,10 +70,13 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="7"
-            android:gravity="center"
+            android:textDirection="rtl"
+            android:textAlignment="textStart"
+            android:gravity="right"
             android:hint="The summarize of the file will be displayed here..."
             android:scrollbars="vertical"
-            android:verticalScrollbarPosition="defaultPosition" />
+            android:verticalScrollbarPosition="defaultPosition"
+            tools:ignore="RtlCompat" />
 
         <Space
             android:layout_width="match_parent"

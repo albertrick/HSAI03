@@ -2,10 +2,8 @@ package com.example.hsai03;
 
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.net.Uri;
 import android.util.Log;
 
-import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
 import com.google.common.util.concurrent.FutureCallback;
@@ -16,6 +14,7 @@ import com.google.firebase.ai.FirebaseAI;
 import com.google.firebase.ai.GenerativeModel;
 import com.google.firebase.ai.java.GenerativeModelFutures;
 import com.google.firebase.ai.type.Content;
+import com.google.firebase.ai.type.InlineDataPart;
 import com.google.firebase.ai.type.FileDataPart;
 import com.google.firebase.ai.type.GenerateContentResponse;
 import com.google.firebase.ai.type.GenerativeBackend;
@@ -28,11 +27,6 @@ import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
-
-import kotlin.Result;
-import kotlin.coroutines.Continuation;
-import kotlin.coroutines.CoroutineContext;
-import kotlin.coroutines.EmptyCoroutineContext;
 
 public class GeminiManager {
     private final String TAG = "GeminiManager";
@@ -209,14 +203,14 @@ public class GeminiManager {
      * Sends a text prompt along with a file to the Gemini model and receives a text response.
      *
      * @param prompt    The text prompt to send to the model.
-     * @param uri       The uri of the file to send to the model.
+     * @param bytes     The byte array of the file to send to the model.
      * @param mimeType  The MIME type of the file.
      * @param callback  The callback to receive the response or error.
      */
-    public void sendTextWithFilePrompt(String prompt, String uri, String mimeType, GeminiCallback callback) {
+    public void sendTextWithFilePrompt(String prompt, byte[] bytes, String mimeType, GeminiCallback callback) {
         List<Part> parts = new ArrayList<>();
         parts.add(new TextPart(prompt));
-        parts.add(new FileDataPart(uri, mimeType));
+        parts.add(new InlineDataPart(bytes, mimeType));
 
         Content content = new Content(parts);
 

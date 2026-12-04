@@ -74,6 +74,7 @@ public class FilesActivity extends MasterActivity {
      */
     public void addFile(View view) {
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
         startActivityForResult(intent, FILE_PICKER_REQUEST_CODE);
     }
