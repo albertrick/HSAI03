@@ -14,7 +14,10 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.Nullable;
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.FileProvider;
 
 import com.example.hsai03.GeminiCallback;
@@ -41,12 +44,42 @@ public class PhotosActivity extends MasterActivity {
     private final String TAG = "PhotosActivity";
     private TextView tVCount, tVDetails;
     private String imagePath;
-    private Bitmap imageBitmap;
     private LoadingDialog loadingDialog;
     private GeminiManager geminiManager;
     private int photosCount;
     private ArrayList<Bitmap> photos;
-    private static final int REQUEST_FULL_IMAGE_CAPTURE = 202;
+
+    /**
+     * An ActivityResultLauncher that handles the result of the camera intent.
+     * It is used as a modern replacement for the deprecated startActivityForResult method.
+     * When the camera returns a successful result (Activity.RESULT_OK), this launcher:
+     * 1. Decodes the captured image from the temporary file path.
+     * 2. Adds the image to the photos list.
+     * 3. Updates the photos count on the UI.
+     */
+    private final ActivityResultLauncher<Intent> takePictureLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            new ActivityResultCallback<ActivityResult>() {
+                @Override
+                public void onActivityResult(ActivityResult result) {
+                    if (result.getResultCode() == Activity.RESULT_OK) {
+                        Log.i(TAG, "Image request returned OK");
+                        Bitmap imageBitmap = BitmapFactory.decodeFile(imagePath);
+                        if (imageBitmap != null) {
+                            Log.i(TAG, "Image arrived OK");
+                            photosCount++;
+                            photos.add(imageBitmap);
+                            Toast.makeText(PhotosActivity.this, "Photo added to photos list", Toast.LENGTH_LONG).show();
+                            String strDisplay = "Number of photos: " + photosCount;
+                            tVCount.setText(strDisplay);
+                        } else {
+                            Log.e(TAG, "Error: Arrived empty image");
+                            Toast.makeText(PhotosActivity.this, "Error saving image to list.", Toast.LENGTH_LONG).show();
+                        }
+                    }
+                }
+            }
+    );
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,6 +96,11 @@ public class PhotosActivity extends MasterActivity {
         photos = new ArrayList<>();
     }
 
+    /**
+     * Initializes the UI components by finding their respective views in the layout.
+     * It also sets up scrolling capabilities for the result text view and
+     * instantiates the loading dialog.
+     */
     private void initViews() {
         tVCount = findViewById(R.id.tVCount);
         tVDetails = findViewById(R.id.tVDetails);
@@ -87,40 +125,12 @@ public class PhotosActivity extends MasterActivity {
             takePicIntent.setAction(MediaStore.ACTION_IMAGE_CAPTURE);
             takePicIntent.putExtra(android.provider.MediaStore.EXTRA_OUTPUT,imageUri);
             if (takePicIntent.resolveActivity(getPackageManager()) != null) {
-                startActivityForResult(takePicIntent, REQUEST_FULL_IMAGE_CAPTURE);
+                takePictureLauncher.launch(takePicIntent);
             }
         } catch (IOException e) {
             Log.e(TAG, "addPhoto/ Error: " + e.getMessage());
             Toast.makeText(PhotosActivity.this,"Failed to create temporary file",Toast.LENGTH_LONG).show();
             throw new RuntimeException(e);
-        }
-    }
-
-    /**
-     * Add selected image file to image list
-     * <p>
-     *
-     * @param requestCode   The call sign of the intent that requested the result
-     * @param resultCode    A code that symbols the status of the result of the activity
-     * @param data_back     The data returned
-     */
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data_back) {
-        super.onActivityResult(requestCode, resultCode, data_back);
-        if ((resultCode == Activity.RESULT_OK)
-                && (requestCode == REQUEST_FULL_IMAGE_CAPTURE)) {
-            Log.i(TAG, "onActivityResult/ Image request returned OK");
-            imageBitmap = BitmapFactory.decodeFile(imagePath);
-            if (imageBitmap != null) {
-                Log.i(TAG, "onActivityResult/ Image arrived OK");
-                photosCount++;
-                photos.add(imageBitmap);
-                Toast.makeText(this, "Photo added to photos list", Toast.LENGTH_LONG).show();
-                tVCount.setText("Number of photos: " + photosCount);
-            } else {
-                Log.e(TAG, "onActivityResult/ Error: Arrived empty image");
-                Toast.makeText(this, "Error saving image to list.", Toast.LENGTH_LONG).show();
-            }
         }
     }
 
@@ -148,8 +158,9 @@ public class PhotosActivity extends MasterActivity {
                         @Override
                         public void onFailure(Throwable error) {
                             loadingDialog.dismiss();
-                            Log.e(TAG, "photosPrompt/ Error: " + error.getMessage());
-                            tVDetails.setText("Error: " + error.getMessage());
+                            String strDisplay = "Error: " + error.getMessage();
+                            Log.e(TAG, "photosPrompt/ " + strDisplay);
+                            tVDetails.setText(strDisplay);
                         }
                     });
         } else {
