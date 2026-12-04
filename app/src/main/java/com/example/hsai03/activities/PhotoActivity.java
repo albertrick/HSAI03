@@ -35,6 +35,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.hsai03.GeminiCallback;
 import com.example.hsai03.GeminiManager;
+import com.example.hsai03.LoadingDialog;
 import com.example.hsai03.MasterActivity;
 import com.example.hsai03.R;
 import com.google.firebase.FirebaseApp;
@@ -51,9 +52,10 @@ public class PhotoActivity extends MasterActivity {
     private final String TAG = "PhotoActivity";
     private ImageView iV;
     private TextView tVRecipe;
+    private LoadingDialog loadingDialog;
+    private GeminiManager geminiManager;
     private String imagePath;
     private Bitmap imageBitmap;
-    private GeminiManager geminiManager;
     private static final int REQUEST_FULL_IMAGE_CAPTURE = 202;
 
     @Override
@@ -76,6 +78,7 @@ public class PhotoActivity extends MasterActivity {
         iV = findViewById(R.id.iV);
         tVRecipe = findViewById(R.id.tVRecipe);
         tVRecipe.setMovementMethod(new ScrollingMovementMethod());
+        loadingDialog = new LoadingDialog(this);
     }
 
     /**
@@ -118,26 +121,23 @@ public class PhotoActivity extends MasterActivity {
         super.onActivityResult(requestCode, resultCode, data_back);
         if ((resultCode == Activity.RESULT_OK)
                 && (requestCode == REQUEST_FULL_IMAGE_CAPTURE)) {
+            Log.i(TAG, "onActivityResult/ Image request returned OK");
             imageBitmap = BitmapFactory.decodeFile(imagePath);
             iV.setImageBitmap(imageBitmap);
-            ProgressDialog pD = new ProgressDialog(this);
-            pD.setTitle("Sent Prompt");
-            pD.setMessage("Waiting for response...");
-            pD.setCancelable(false);
-            pD.show();
+            loadingDialog.show("Sent Prompt", "Waiting for response...");
             String prompt = getString(R.string.PHOTO_PROMPT);
             geminiManager.sendTextWithPhotoPrompt(prompt, imageBitmap,
                     new GeminiCallback() {
                         @Override
                         public void onSuccess(String result) {
-                            pD.dismiss();
+                            loadingDialog.dismiss();
                             Log.i(TAG, "onActivityResult/ Response arrived OK");
                             tVRecipe.setText(result);
                         }
 
                         @Override
                         public void onFailure(Throwable error) {
-                            pD.dismiss();
+                            loadingDialog.dismiss();
                             Log.e(TAG, "onActivityResult/ Error: " + error.getMessage());
                             tVRecipe.setText("Error: " + error.getMessage());
                         }

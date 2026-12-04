@@ -29,6 +29,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.hsai03.GeminiCallback;
 import com.example.hsai03.GeminiManager;
+import com.example.hsai03.LoadingDialog;
 import com.example.hsai03.MasterActivity;
 import com.example.hsai03.R;
 import com.google.firebase.FirebaseApp;
@@ -44,6 +45,7 @@ public class PhotosActivity extends MasterActivity {
     private TextView tVCount, tVDetails;
     private String imagePath;
     private Bitmap imageBitmap;
+    private LoadingDialog loadingDialog;
     private GeminiManager geminiManager;
     private int photosCount;
     private ArrayList<Bitmap> photos;
@@ -72,6 +74,7 @@ public class PhotosActivity extends MasterActivity {
         tVCount = findViewById(R.id.tVCount);
         tVDetails = findViewById(R.id.tVDetails);
         tVDetails.setMovementMethod(new ScrollingMovementMethod());
+        loadingDialog = new LoadingDialog(this);
     }
 
     /**
@@ -136,11 +139,7 @@ public class PhotosActivity extends MasterActivity {
      */
     public void photosPrompt(View view) {
         if (photosCount != 0) {
-            ProgressDialog pD = new ProgressDialog(this);
-            pD.setTitle("Sent Prompt");
-            pD.setMessage("Waiting for response...");
-            pD.setCancelable(false);
-            pD.show();
+            loadingDialog.show("Sent Prompt", "Waiting for response...");
             String prompt = getString(R.string.PHOTOS_PROMPT) + "\n" +
                     "return the data in the given schema:" +
                     getString(R.string.INGREDIENTS_SCHEMA);
@@ -148,14 +147,14 @@ public class PhotosActivity extends MasterActivity {
                     new GeminiCallback() {
                         @Override
                         public void onSuccess(String result) {
-                            pD.dismiss();
+                            loadingDialog.dismiss();
                             Log.i(TAG, "photosPrompt/ Response arrived OK");
                             tVDetails.setText(result);
                         }
 
                         @Override
                         public void onFailure(Throwable error) {
-                            pD.dismiss();
+                            loadingDialog.dismiss();
                             Log.e(TAG, "photosPrompt/ Error: " + error.getMessage());
                             tVDetails.setText("Error: " + error.getMessage());
                         }

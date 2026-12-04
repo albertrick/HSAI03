@@ -12,6 +12,7 @@ import android.widget.TextView;
 
 import com.example.hsai03.GeminiCallback;
 import com.example.hsai03.GeminiManager;
+import com.example.hsai03.LoadingDialog;
 import com.example.hsai03.MasterActivity;
 import com.example.hsai03.R;
 import com.google.firebase.FirebaseApp;
@@ -22,6 +23,7 @@ public class MainActivity extends MasterActivity {
     private final String TAG = "MainActivity";
     private EditText eTLanguage, eTWords;
     private TextView tVResult;
+    private LoadingDialog loadingDialog;
     private GeminiManager geminiManager;
 
     @Override
@@ -44,6 +46,7 @@ public class MainActivity extends MasterActivity {
         eTWords = findViewById(R.id.eTWords);
         tVResult = findViewById(R.id.tVResult);
         tVResult.setMovementMethod(new ScrollingMovementMethod());
+        loadingDialog = new LoadingDialog(this);
     }
 
     /**
@@ -64,23 +67,19 @@ public class MainActivity extends MasterActivity {
             imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
             String prompt = "Create a story in " + language + " with " + words +
                     " words. return only the name of the story and the story.";
-            ProgressDialog pD = new ProgressDialog(this);
-            pD.setTitle("Sent Prompt");
-            pD.setMessage("Waiting for response...");
-            pD.setCancelable(false);
-            pD.show();
+            loadingDialog.show("Sent Prompt", "Waiting for response...");
             geminiManager.sendTextPrompt(prompt,
                     new GeminiCallback() {
                         @Override
                         public void onSuccess(String result) {
-                            pD.dismiss();
+                            loadingDialog.dismiss();
                             Log.i(TAG, "textPrompt/ Response Arrived OK");
                             tVResult.setText(result);
                         }
 
                         @Override
                         public void onFailure(Throwable error) {
-                            pD.dismiss();
+                            loadingDialog.dismiss();
                             Log.e(TAG, "textPrompt/ Error: " + error.getMessage());
                             tVResult.setText("Failed prompting Gemini");
                         }
