@@ -15,7 +15,10 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.Nullable;
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.FileProvider;
 
 import com.example.hsai03.GeminiCallback;
@@ -43,8 +46,49 @@ public class PhotoActivity extends MasterActivity {
     private LoadingDialog loadingDialog;
     private GeminiManager geminiManager;
     private String imagePath;
-    private Bitmap imageBitmap;
-    private static final int REQUEST_FULL_IMAGE_CAPTURE = 202;
+
+    /**
+     * An ActivityResultLauncher that handles the result of the camera intent.
+     * It is used as a modern replacement for the deprecated startActivityForResult method.
+     * When the camera returns a successful result (Activity.RESULT_OK), this launcher:
+     * 1. Decodes the captured image from the temporary file path.
+     * 2. Displays the image on the ImageView.
+     * 3. Shows a loading dialog.
+     * 4. Sends the image along with a predefined prompt to the Gemini API for analysis.
+     * 5. Updates the UI with the resulting recipe or an error message.
+     */
+    private final ActivityResultLauncher<Intent> takePictureLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            new ActivityResultCallback<>() {
+                @Override
+                public void onActivityResult(ActivityResult result) {
+                    if (result.getResultCode() == Activity.RESULT_OK) {
+                        Log.i(TAG, "Image request returned OK");
+                        Bitmap imageBitmap = BitmapFactory.decodeFile(imagePath);
+                        iV.setImageBitmap(imageBitmap);
+                        loadingDialog.show("Sent Prompt", "Waiting for response...");
+                        String prompt = getString(R.string.PHOTO_PROMPT);
+                        geminiManager.sendTextWithPhotoPrompt(prompt, imageBitmap,
+                                new GeminiCallback() {
+                                    @Override
+                                    public void onSuccess(String resultStr) {
+                                        loadingDialog.dismiss();
+                                        Log.i(TAG, "Response arrived OK");
+                                        tVRecipe.setText(resultStr);
+                                    }
+
+                                    @Override
+                                    public void onFailure(Throwable error) {
+                                        loadingDialog.dismiss();
+                                        String strDisplay = "Error: " + error.getMessage();
+                                        Log.e(TAG, "textPrompt/ " + strDisplay);
+                                        tVRecipe.setText(strDisplay);
+                                    }
+                                });
+                    }
+                }
+            }
+    );
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,6 +102,11 @@ public class PhotoActivity extends MasterActivity {
         checkAndRequestPermissions();
     }
 
+    /**
+     * Initializes the UI components by finding their respective views in the layout.
+     * It also sets up scrolling capabilities for the result text view and
+     * instantiates the loading dialog.
+     */
     private void initViews() {
         iV = findViewById(R.id.iV);
         tVRecipe = findViewById(R.id.tVRecipe);
@@ -72,7 +121,6 @@ public class PhotoActivity extends MasterActivity {
      * @param view The view that was clicked.
      */
     public void photoPrompt(View view) {
-        checkAndRequestPermissions();
         String filename = "tempfile";
         File storageDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
         try {
@@ -84,48 +132,11 @@ public class PhotoActivity extends MasterActivity {
             takePicIntent.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, imageUri);
             takePicIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             if (takePicIntent.resolveActivity(getPackageManager()) != null) {
-                startActivityForResult(takePicIntent, REQUEST_FULL_IMAGE_CAPTURE);
+                takePictureLauncher.launch(takePicIntent);
             }
         } catch (IOException e) {
             Toast.makeText(PhotoActivity.this, "Failed to create temporary file", Toast.LENGTH_LONG).show();
             throw new RuntimeException(e);
-        }
-    }
-
-    /**
-     * Prompting selected image file to Gemini
-     * <p>
-     *
-     * @param requestCode   The call sign of the intent that requested the result
-     * @param resultCode    A code that symbols the status of the result of the activity
-     * @param data_back     The data returned
-     */
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data_back) {
-        super.onActivityResult(requestCode, resultCode, data_back);
-        if ((resultCode == Activity.RESULT_OK)
-                && (requestCode == REQUEST_FULL_IMAGE_CAPTURE)) {
-            Log.i(TAG, "onActivityResult/ Image request returned OK");
-            imageBitmap = BitmapFactory.decodeFile(imagePath);
-            iV.setImageBitmap(imageBitmap);
-            loadingDialog.show("Sent Prompt", "Waiting for response...");
-            String prompt = getString(R.string.PHOTO_PROMPT);
-            geminiManager.sendTextWithPhotoPrompt(prompt, imageBitmap,
-                    new GeminiCallback() {
-                        @Override
-                        public void onSuccess(String result) {
-                            loadingDialog.dismiss();
-                            Log.i(TAG, "onActivityResult/ Response arrived OK");
-                            tVRecipe.setText(result);
-                        }
-
-                        @Override
-                        public void onFailure(Throwable error) {
-                            loadingDialog.dismiss();
-                            Log.e(TAG, "onActivityResult/ Error: " + error.getMessage());
-                            tVRecipe.setText("Error: " + error.getMessage());
-                        }
-                    });
         }
     }
 }

@@ -71,7 +71,8 @@ public class MainActivity extends MasterActivity {
             String strDisplay = "Please enter both language and words.";
             tVResult.setText(strDisplay);
         } else {
-            InputMethodManager imm = (InputMethodManager) this.getSystemService(Context.INPUT_METHOD_SERVICE);
+            InputMethodManager imm =
+                    (InputMethodManager) this.getSystemService(Context.INPUT_METHOD_SERVICE);
             imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
             String prompt = "Create a story in " + language + " with " + words +
                     " words. return only the name of the story and the story.";
