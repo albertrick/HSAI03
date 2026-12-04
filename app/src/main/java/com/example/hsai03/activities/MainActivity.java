@@ -1,6 +1,5 @@
 package com.example.hsai03.activities;
 
-import android.app.ProgressDialog;
 import android.content.Context;
 import android.os.Bundle;
 import android.text.method.ScrollingMovementMethod;
@@ -15,9 +14,6 @@ import com.example.hsai03.GeminiManager;
 import com.example.hsai03.LoadingDialog;
 import com.example.hsai03.MasterActivity;
 import com.example.hsai03.R;
-import com.google.firebase.FirebaseApp;
-import com.google.firebase.appcheck.FirebaseAppCheck;
-import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory;
 
 public class MainActivity extends MasterActivity {
     private final String TAG = "MainActivity";
@@ -34,10 +30,6 @@ public class MainActivity extends MasterActivity {
 
         initViews();
 
-        FirebaseApp.initializeApp(this);
-        FirebaseAppCheck firebaseAppCheck = FirebaseAppCheck.getInstance();
-        firebaseAppCheck
-                .installAppCheckProviderFactory(DebugAppCheckProviderFactory.getInstance());
         geminiManager = GeminiManager.getInstance(this);
     }
 

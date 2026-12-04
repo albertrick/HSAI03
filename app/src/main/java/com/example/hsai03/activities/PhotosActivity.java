@@ -1,9 +1,7 @@
 package com.example.hsai03.activities;
 
 import android.app.Activity;
-import android.app.ProgressDialog;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
@@ -16,25 +14,14 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.example.hsai03.GeminiCallback;
 import com.example.hsai03.GeminiManager;
 import com.example.hsai03.LoadingDialog;
 import com.example.hsai03.MasterActivity;
 import com.example.hsai03.R;
-import com.google.firebase.FirebaseApp;
-import com.google.firebase.appcheck.FirebaseAppCheck;
-import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory;
 
 import java.io.File;
 import java.io.IOException;
@@ -58,10 +45,6 @@ public class PhotosActivity extends MasterActivity {
 
         initViews();
 
-        FirebaseApp.initializeApp(this);
-        FirebaseAppCheck firebaseAppCheck = FirebaseAppCheck.getInstance();
-        firebaseAppCheck
-                .installAppCheckProviderFactory(DebugAppCheckProviderFactory.getInstance());
         geminiManager = GeminiManager.getInstance(this);
 
         checkAndRequestPermissions();
@@ -90,7 +73,7 @@ public class PhotosActivity extends MasterActivity {
             File imgFile = File.createTempFile(filename,".jpg",storageDir);
             imagePath = imgFile.getAbsolutePath();
             Uri imageUri = FileProvider.getUriForFile(PhotosActivity.this,"com.example.hsai03.fileprovider",imgFile);
-            Intent takePicIntent = new Intent();
+            Intent takePicIntent = new Intent().addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             takePicIntent.setAction(MediaStore.ACTION_IMAGE_CAPTURE);
             takePicIntent.putExtra(android.provider.MediaStore.EXTRA_OUTPUT,imageUri);
             if (takePicIntent.resolveActivity(getPackageManager()) != null) {
@@ -98,7 +81,7 @@ public class PhotosActivity extends MasterActivity {
             }
         } catch (IOException e) {
             Log.e(TAG, "addPhoto/ Error: " + e.getMessage());
-            Toast.makeText(PhotosActivity.this,"Failed to create temporary file",Toast.LENGTH_LONG);
+            Toast.makeText(PhotosActivity.this,"Failed to create temporary file",Toast.LENGTH_LONG).show();
             throw new RuntimeException(e);
         }
     }

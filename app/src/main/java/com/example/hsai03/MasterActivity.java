@@ -24,6 +24,9 @@ import com.example.hsai03.activities.FilesActivity;
 import com.example.hsai03.activities.MainActivity;
 import com.example.hsai03.activities.PhotoActivity;
 import com.example.hsai03.activities.PhotosActivity;
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.appcheck.FirebaseAppCheck;
+import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,6 +56,9 @@ public class MasterActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        FirebaseApp.initializeApp(this);
+        FirebaseAppCheck firebaseAppCheck = FirebaseAppCheck.getInstance();
+        firebaseAppCheck.installAppCheckProviderFactory(DebugAppCheckProviderFactory.getInstance());
     }
 
     protected void checkAndRequestPermissions() {
