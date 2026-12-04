@@ -23,6 +23,16 @@ import com.example.hsai03.R;
 
 import java.util.ArrayList;
 
+/**
+ * @author      Levy Albert albert.school2015@gmail.com
+ * @version     1.0
+ * @since       4/12/2026
+ *
+ * This Activity allows the user to select multiple files from the device storage
+ * and sends them to the Gemini API for comparative analysis. It provides a
+ * detailed comparison of the files, including their types, commonalities,
+ * differences, and content analysis.
+ */
 public class FilesActivity extends MasterActivity {
     private final String TAG = "FilesActivity";
     private TextView tVFilesCount, tVCompare;

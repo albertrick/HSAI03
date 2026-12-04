@@ -27,6 +27,16 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 
+/**
+ * @author      Levy Albert albert.school2015@gmail.com
+ * @version     1.0
+ * @since       4/12/2026
+ *
+ * This Activity allows the user to capture multiple photos using the device camera
+ * and send them as a collection to the Gemini API. It analyzes the images to
+ * determine the nutritional information (carbs, proteins, fats, and calories)
+ * of the dish and returns the data in a structured JSON schema.
+ */
 public class PhotosActivity extends MasterActivity {
     private final String TAG = "PhotosActivity";
     private TextView tVCount, tVDetails;

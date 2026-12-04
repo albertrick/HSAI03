@@ -15,6 +15,16 @@ import com.example.hsai03.LoadingDialog;
 import com.example.hsai03.MasterActivity;
 import com.example.hsai03.R;
 
+/**
+ * @author      Levy Albert albert.school2015@gmail.com
+ * @version     1.0
+ * @since       1/12/2026
+ *
+ * This Activity serves as the main entry point for the application, providing
+ * an interface for the user to interact with the Gemini API using text prompts.
+ * Users can input a desired language and word count, and the app will generate
+ * a short story based on those parameters using the Gemini text-generation model.
+ */
 public class MainActivity extends MasterActivity {
     private final String TAG = "MainActivity";
     private EditText eTLanguage, eTWords;
@@ -33,6 +43,11 @@ public class MainActivity extends MasterActivity {
         geminiManager = GeminiManager.getInstance(this);
     }
 
+    /**
+     * Initializes the UI components by finding their respective views in the layout.
+     * It also sets up scrolling capabilities for the result text view and
+     * instantiates the loading dialog.
+     */
     private void initViews() {
         eTLanguage = findViewById(R.id.eTLanguage);
         eTWords = findViewById(R.id.eTWords);
@@ -53,7 +68,8 @@ public class MainActivity extends MasterActivity {
         String words = eTWords.getText().toString();
         if (language.isEmpty() || words.isEmpty()) {
             Log.e(TAG, "One of the fields was empty");
-            tVResult.setText("Please enter both language and words.");
+            String strDisplay = "Please enter both language and words.";
+            tVResult.setText(strDisplay);
         } else {
             InputMethodManager imm = (InputMethodManager) this.getSystemService(Context.INPUT_METHOD_SERVICE);
             imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
@@ -72,8 +88,9 @@ public class MainActivity extends MasterActivity {
                         @Override
                         public void onFailure(Throwable error) {
                             loadingDialog.dismiss();
-                            Log.e(TAG, "textPrompt/ Error: " + error.getMessage());
-                            tVResult.setText("Failed prompting Gemini");
+                            String strDisplay = "Error: " + error.getMessage();
+                            Log.e(TAG, "textPrompt/ " + strDisplay);
+                            tVResult.setText(strDisplay);
                         }
                     });
         }

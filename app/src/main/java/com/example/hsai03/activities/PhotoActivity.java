@@ -27,6 +27,15 @@ import com.example.hsai03.R;
 import java.io.File;
 import java.io.IOException;
 
+/**
+ * @author      Levy Albert albert.school2015@gmail.com
+ * @version     1.0
+ * @since       2/12/2026
+ *
+ * This Activity allows the user to capture a single photo using the device camera
+ * and send it to the Gemini API along with a predefined prompt. It analyzes
+ * the image to identify fruits or vegetables and generates a recipe based on them.
+ */
 public class PhotoActivity extends MasterActivity {
     private final String TAG = "PhotoActivity";
     private ImageView iV;

@@ -20,6 +20,15 @@ import com.example.hsai03.LoadingDialog;
 import com.example.hsai03.MasterActivity;
 import com.example.hsai03.R;
 
+/**
+ * @author      Levy Albert albert.school2015@gmail.com
+ * @version     1.0
+ * @since       4/12/2026
+ *
+ * This Activity enables the user to select a file from the device storage
+ * and send its byte content to the Gemini API for analysis. It provides a
+ * concise summary of the file's content in Hebrew.
+ */
 public class FileActivity extends MasterActivity {
     private final String TAG = "FileActivity";
     private TextView tVFileData, tVSummary;
