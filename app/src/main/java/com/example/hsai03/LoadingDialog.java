@@ -10,7 +10,7 @@ import androidx.appcompat.app.AlertDialog;
 /**
  * @author      Levy Albert albert.school2015@gmail.com
  * @version     1.0
- * @since       1/12/2026
+ * @since       4/12/2026
  *
  * A custom loading dialog helper class that manages the creation, display,
  * updating, and dismissal of an AlertDialog with a custom progress layout.
