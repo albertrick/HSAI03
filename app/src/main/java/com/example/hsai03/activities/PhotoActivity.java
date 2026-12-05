@@ -59,7 +59,7 @@ public class PhotoActivity extends MasterActivity {
      */
     private final ActivityResultLauncher<Intent> takePictureLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
-            new ActivityResultCallback<>() {
+            new ActivityResultCallback<ActivityResult>() {
                 @Override
                 public void onActivityResult(ActivityResult result) {
                     if (result.getResultCode() == Activity.RESULT_OK) {
@@ -129,8 +129,8 @@ public class PhotoActivity extends MasterActivity {
             Uri imageUri = FileProvider.getUriForFile(PhotoActivity.this,"com.example.hsai03.fileprovider",imgFile);
             Intent takePicIntent = new Intent();
             takePicIntent.setAction(MediaStore.ACTION_IMAGE_CAPTURE);
-            takePicIntent.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, imageUri);
             takePicIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            takePicIntent.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, imageUri);
             if (takePicIntent.resolveActivity(getPackageManager()) != null) {
                 takePictureLauncher.launch(takePicIntent);
             }

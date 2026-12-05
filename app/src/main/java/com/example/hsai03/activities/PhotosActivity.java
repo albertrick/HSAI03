@@ -121,8 +121,9 @@ public class PhotosActivity extends MasterActivity {
             File imgFile = File.createTempFile(filename,".jpg",storageDir);
             imagePath = imgFile.getAbsolutePath();
             Uri imageUri = FileProvider.getUriForFile(PhotosActivity.this,"com.example.hsai03.fileprovider",imgFile);
-            Intent takePicIntent = new Intent().addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            Intent takePicIntent = new Intent();
             takePicIntent.setAction(MediaStore.ACTION_IMAGE_CAPTURE);
+            takePicIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             takePicIntent.putExtra(android.provider.MediaStore.EXTRA_OUTPUT,imageUri);
             if (takePicIntent.resolveActivity(getPackageManager()) != null) {
                 takePictureLauncher.launch(takePicIntent);

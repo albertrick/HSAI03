@@ -13,13 +13,17 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.Nullable;
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 import com.example.hsai03.GeminiCallback;
 import com.example.hsai03.GeminiManager;
 import com.example.hsai03.LoadingDialog;
 import com.example.hsai03.MasterActivity;
 import com.example.hsai03.R;
+import com.example.hsai03.Utils;
 
 import java.util.ArrayList;
 
@@ -39,8 +43,64 @@ public class FilesActivity extends MasterActivity {
     private LoadingDialog loadingDialog;
     private GeminiManager geminiManager;
     private int filesCount;
-    private ArrayList<String> strUriFiles, mimeTypes;
-    private static final int FILE_PICKER_REQUEST_CODE = 401;
+    private ArrayList<byte[]> bytesArrayFiles;
+    private ArrayList<String> mimeTypes;
+
+    /**
+     * An ActivityResultLauncher that handles the result of the file picker intent.
+     * It is used as a modern replacement for the deprecated startActivityForResult method.
+     * When the file picker returns a successful result (Activity.RESULT_OK) with data, this launcher:
+     * 1. Extracts the file URI and MIME type.
+     * 2. Queries the content resolver to get the display name of the file.
+     * 3. Converts the file to a byte array.
+     * 4. Adds the file byte array and MIME type to their respective lists for comparison.
+     * 5. Updates the file count and file details on the UI.
+     */
+    private final ActivityResultLauncher<Intent> filePickerLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            new ActivityResultCallback<ActivityResult>() {
+                @Override
+                public void onActivityResult(ActivityResult result) {
+                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                        Uri fileUri = result.getData().getData();
+                        if (fileUri == null) {
+                            Log.e(TAG, "onActivityResult/ Error: Data return null");
+                            Toast.makeText(FilesActivity.this, "Error: Data return null", Toast.LENGTH_LONG).show();
+                        } else {
+                            String mimeType = getContentResolver().getType(fileUri);
+
+                            Cursor c = getContentResolver().query(fileUri, null, null, null, null);
+                            String line = "";
+                            if (c != null) {
+                                c.moveToFirst();
+                                @SuppressLint("Range")
+                                String fileName = c.getString(c.getColumnIndex(OpenableColumns.DISPLAY_NAME));
+                                line = "File chosen: " + fileName + "," + mimeType;
+                                c.close();
+                            }
+
+                            byte[] bytes;
+                            try {
+                                bytes = Utils.getBytes(FilesActivity.this, fileUri);
+                            } catch (Exception e) {
+                                Log.e(TAG, "onActivityResult/ bytes: " + e.getMessage());
+                                throw new RuntimeException(e);
+                            }
+                            if (bytes.length == 0) {
+                                Log.e(TAG, "onActivityResult/ bytes: Error: File is empty");
+                                Toast.makeText(FilesActivity.this, "Error: File is empty", Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+
+                            filesCount++;
+                            bytesArrayFiles.add(bytes);
+                            mimeTypes.add(mimeType);
+                            String strDisplay = "Number of files: " + filesCount + "\n" + line;
+                            tVFilesCount.setText(strDisplay);
+                        }
+                    }
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,7 +114,7 @@ public class FilesActivity extends MasterActivity {
         checkAndRequestPermissions();
 
         filesCount = 0;
-        strUriFiles = new ArrayList<>();
+        bytesArrayFiles = new ArrayList<>();
         mimeTypes = new ArrayList<>();
     }
 
@@ -76,48 +136,7 @@ public class FilesActivity extends MasterActivity {
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
-        startActivityForResult(intent, FILE_PICKER_REQUEST_CODE);
-    }
-
-    /**
-     * Prompting selected file to Gemini
-     * <p>
-     *
-     * @param requestCode   The call sign of the intent that requested the result
-     * @param resultCode    A code that symbols the status of the result of the activity
-     * @param data_back     The data returned
-     */
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data_back) {
-        super.onActivityResult(requestCode, resultCode, data_back);
-        if ((resultCode == Activity.RESULT_OK)
-                && (requestCode == FILE_PICKER_REQUEST_CODE)
-                && (data_back != null)) {
-            Uri fileUri = data_back.getData();
-            if (fileUri == null) {
-                Log.e(TAG, "onActivityResult/ Error: Data return null");
-                Toast.makeText(this, "Error: Data return null", Toast.LENGTH_LONG).show();
-            } else {
-                String strFileUri = fileUri.toString();
-                String mimeType = getContentResolver().getType(fileUri);
-
-                Cursor c = getContentResolver().query(fileUri, null, null, null, null);
-                String line = "";
-                if (c != null) {
-                    c.moveToFirst();
-                    @SuppressLint("Range")
-                    String fileName =  c.getString(c.getColumnIndex(OpenableColumns.DISPLAY_NAME));
-                    line = "File chosen: " + fileName + "," + mimeType;
-                    c.close();
-                }
-
-                filesCount++;
-                strUriFiles.add(strFileUri);
-                mimeTypes.add(mimeType);
-                String strDisplay = "Number of files: " + filesCount + "\n" + line;
-                tVFilesCount.setText(strDisplay);
-            }
-        }
+        filePickerLauncher.launch(intent);
     }
 
     /**
@@ -131,7 +150,7 @@ public class FilesActivity extends MasterActivity {
         if (filesCount != 0) {
             loadingDialog.show("Sent Prompt", "Waiting for response...");
             String prompt = getString(R.string.FILES_COMPARISON_PROMPT);
-            geminiManager.sendTextWithFilesPrompt(prompt, strUriFiles, mimeTypes,
+            geminiManager.sendTextWithFilesPrompt(prompt, bytesArrayFiles, mimeTypes,
                     new GeminiCallback() {
                         @Override
                         public void onSuccess(String result) {

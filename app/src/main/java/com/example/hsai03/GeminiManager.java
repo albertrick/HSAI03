@@ -252,15 +252,15 @@ public class GeminiManager {
      * Sends a text prompt along with several files to the Gemini model and receives a text response.
      *
      * @param prompt        The text prompt to send to the model.
-     * @param uris          The uris of the files to send to the model.
+     * @param bytes         The bytes arrays of the files to send to the model.
      * @param mimeTypes     The MIME types of the files.
      * @param callback      The callback to receive the response or error.
      */
-    public void sendTextWithFilesPrompt(String prompt, ArrayList<String> uris, ArrayList<String> mimeTypes, GeminiCallback callback) {
+    public void sendTextWithFilesPrompt(String prompt, ArrayList<byte[]> bytes, ArrayList<String> mimeTypes, GeminiCallback callback) {
         List<Part> parts = new ArrayList<>();
         parts.add(new TextPart(prompt));
-        for (int i = 0; i < uris.size(); i++) {
-            parts.add(new FileDataPart(uris.get(i), mimeTypes.get(i)));
+        for (int i = 0; i < bytes.size(); i++) {
+            parts.add(new InlineDataPart(bytes.get(i), mimeTypes.get(i)));
         }
         Content content = new Content(parts);
 

@@ -23,10 +23,7 @@ import com.example.hsai03.GeminiManager;
 import com.example.hsai03.LoadingDialog;
 import com.example.hsai03.MasterActivity;
 import com.example.hsai03.R;
-
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import com.example.hsai03.Utils;
 
 /**
  * @author      Levy Albert albert.school2015@gmail.com
@@ -81,12 +78,12 @@ public class FileActivity extends MasterActivity {
 
                                 byte[] bytes = null;
                                 try {
-                                    bytes = getBytes(fileUri);
+                                    bytes = Utils.getBytes(FileActivity.this, fileUri);
                                 } catch (Exception e) {
                                     Log.i(TAG, "onActivityResult/ bytes: " + e.getMessage());
                                     throw new RuntimeException(e);
                                 }
-                                if (bytes == null) {
+                                if (bytes.length == 0) {
                                     tVSummary.setText("Error: File is empty");
                                     return;
                                 }
@@ -153,30 +150,6 @@ public class FileActivity extends MasterActivity {
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
         filePickerLauncher.launch(intent);
-    }
-
-    /**
-     * getBytes method
-     * <p> Method to convert the file to bytes
-     * </p>
-     *
-     * @param fileUri The uri of the file
-     * @return The byte array of the file
-     */
-    private byte[] getBytes(Uri fileUri) throws IOException {
-        InputStream iStream =   getContentResolver().openInputStream(fileUri);
-        ByteArrayOutputStream byteBuffer = new ByteArrayOutputStream();
-        byte[] buffer = new byte[1024];
-        int len;
-        if (iStream != null) {
-            len = iStream.read(buffer);
-            while (len != -1) {
-                byteBuffer.write(buffer, 0, len);
-                len = iStream.read(buffer);
-            }
-            iStream.close();
-        }
-        return byteBuffer.toByteArray();
     }
 
 }
