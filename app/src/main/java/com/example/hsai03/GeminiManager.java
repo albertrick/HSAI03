@@ -40,7 +40,7 @@ import java.util.concurrent.Executor;
  */
 public class GeminiManager {
     private final String TAG = "GeminiManager";
-    private static final String MODEL_NAME = "Gemini-3.5-flash-lite";
+    private static final String MODEL_NAME = "gemini-3.5-flash-lite";
     private static boolean appCheckInstalled = false;
     private static volatile GeminiManager instance;
     private final GenerativeModelFutures gemini;

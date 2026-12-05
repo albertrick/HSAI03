@@ -82,10 +82,9 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="6"
-            android:textDirection="rtl"
-            android:textAlignment="viewStart"
-            android:gravity="right"
-            android:hint="The dish details will be displayed here..."
+            android:textDirection="ltr"
+            android:gravity="left"
+            android:hint="The dish details will be displayed here"
             android:scrollbars="vertical"
             android:verticalScrollbarPosition="defaultPosition"
             tools:ignore="RtlCompat" />

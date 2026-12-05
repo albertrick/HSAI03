@@ -69,9 +69,8 @@
             android:layout_height="0dp"
             android:layout_weight="6"
             android:textDirection="rtl"
-            android:textAlignment="viewStart"
             android:gravity="right"
-            android:hint="Your recipe will be displayed here..."
+            android:hint="Your recipe will be displayed here"
             android:scrollbars="vertical"
             android:verticalScrollbarPosition="defaultPosition"
             tools:ignore="RtlCompat" />
