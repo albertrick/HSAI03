@@ -14,6 +14,7 @@ import com.example.hsai03.GeminiManager;
 import com.example.hsai03.LoadingDialog;
 import com.example.hsai03.MasterActivity;
 import com.example.hsai03.R;
+import com.example.hsai03.Utils;
 
 /**
  * @author      Levy Albert albert.school2015@gmail.com
@@ -64,6 +65,11 @@ public class MainActivity extends MasterActivity {
      * @param view The view that was clicked.
      */
     public void textPrompt(View view) {
+        if (!Utils.isNetworkAvailable(this)) {
+            Log.e(TAG, "textPrompt/ No internet connection");
+            tVResult.setText("Error: No internet connection");
+            return;
+        }
         String language = eTLanguage.getText().toString();
         String words = eTWords.getText().toString();
         if (language.isEmpty() || words.isEmpty()) {

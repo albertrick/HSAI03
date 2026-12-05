@@ -148,6 +148,11 @@ public class FilesActivity extends MasterActivity {
      */
     public void filesPrompt(View view) {
         if (filesCount != 0) {
+            if (!Utils.isNetworkAvailable(this)) {
+                Log.e(TAG, "filesPrompt/ No internet connection");
+                tVCompare.setText("Error: No internet connection");
+                return;
+            }
             loadingDialog.show("Sent Prompt", "Waiting for response...");
             String prompt = getString(R.string.FILES_COMPARISON_PROMPT);
             geminiManager.sendTextWithFilesPrompt(prompt, bytesArrayFiles, mimeTypes,

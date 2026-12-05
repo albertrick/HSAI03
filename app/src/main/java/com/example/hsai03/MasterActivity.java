@@ -1,9 +1,9 @@
 package com.example.hsai03;
 
 import android.Manifest;
-import android.app.ActivityManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -34,6 +34,8 @@ import java.util.Map;
 
 public class MasterActivity extends AppCompatActivity {
     private static final String TAG = "MasterActivity";
+    private ConnectivityManager.NetworkCallback networkCallback;
+
     protected final ActivityResultLauncher<String[]> requestPermissionsLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),
                     new ActivityResultCallback<Map<String, Boolean>>() {
@@ -59,6 +61,42 @@ public class MasterActivity extends AppCompatActivity {
         FirebaseApp.initializeApp(this);
         FirebaseAppCheck firebaseAppCheck = FirebaseAppCheck.getInstance();
         firebaseAppCheck.installAppCheckProviderFactory(DebugAppCheckProviderFactory.getInstance());
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        ConnectivityManager connectivityManager =
+                (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        if (connectivityManager != null) {
+            if (networkCallback == null) {
+                networkCallback = new ConnectivityManager.NetworkCallback() {
+                    @Override
+                    public void onLost(@NonNull android.net.Network network) {
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                Log.w(TAG, "No internet connection: Wi-Fi and Cellular data are unavailable.");
+                                Toast.makeText(MasterActivity.this, "No Wi-Fi or cellular data connection available", Toast.LENGTH_LONG).show();
+                            }
+                        });
+                    }
+                };
+            }
+            connectivityManager.registerDefaultNetworkCallback(networkCallback);
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (networkCallback != null) {
+            ConnectivityManager connectivityManager =
+                    (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            if (connectivityManager != null) {
+                connectivityManager.unregisterNetworkCallback(networkCallback);
+            }
+        }
     }
 
     protected void checkAndRequestPermissions() {
@@ -99,44 +137,41 @@ public class MasterActivity extends AppCompatActivity {
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        ActivityManager am = (ActivityManager) this .getSystemService(ACTIVITY_SERVICE);
-        List<ActivityManager.RunningTaskInfo> taskInfo = am.getRunningTasks(1);
-        String Actvity_Name = taskInfo.get(0).topActivity.getClassName();
         int itemId = item.getItemId();
         if (itemId == R.id.menuText) {
-            if (!Actvity_Name.equals("com.example.hsai03.activities.MainActivity")) {
-                Log.i(TAG,"Changing to MainActivity");
-                Intent intent = new Intent(this.getApplicationContext(), MainActivity.class);
+            if (!(this instanceof MainActivity)) {
+                Log.i(TAG, "Changing to MainActivity");
+                Intent intent = new Intent(this, MainActivity.class);
                 startActivity(intent);
             }
         } else if (itemId == R.id.menuPhoto) {
-            if (!Actvity_Name.equals("com.example.hsai03.activities.PhotoActivity")) {
-                Log.i(TAG,"Changing to PhotoActivity");
-                Intent intent = new Intent(this.getApplicationContext(), PhotoActivity.class);
+            if (!(this instanceof PhotoActivity)) {
+                Log.i(TAG, "Changing to PhotoActivity");
+                Intent intent = new Intent(this, PhotoActivity.class);
                 startActivity(intent);
             }
         } else if (itemId == R.id.menuPhotos) {
-            if (!Actvity_Name.equals("com.example.hsai03.activities.PhotosActivity")) {
-                Log.i(TAG,"Changing to PhotosActivity");
-                Intent intent = new Intent(this.getApplicationContext(), PhotosActivity.class);
+            if (!(this instanceof PhotosActivity)) {
+                Log.i(TAG, "Changing to PhotosActivity");
+                Intent intent = new Intent(this, PhotosActivity.class);
                 startActivity(intent);
             }
         } else if (itemId == R.id.menuFile) {
-            if (!Actvity_Name.equals("com.example.hsai03.activities.FileActivity")) {
-                Log.i(TAG,"Changing to FileActivity");
-                Intent intent = new Intent(this.getApplicationContext(), FileActivity.class);
+            if (!(this instanceof FileActivity)) {
+                Log.i(TAG, "Changing to FileActivity");
+                Intent intent = new Intent(this, FileActivity.class);
                 startActivity(intent);
             }
         } else if (itemId == R.id.menuFiles) {
-            if (!Actvity_Name.equals("com.example.hsai03.activities.FilesActivity")) {
-                Log.i(TAG,"Changing to FilesActivity");
-                Intent intent = new Intent(this.getApplicationContext(), FilesActivity.class);
+            if (!(this instanceof FilesActivity)) {
+                Log.i(TAG, "Changing to FilesActivity");
+                Intent intent = new Intent(this, FilesActivity.class);
                 startActivity(intent);
             }
         } else if (itemId == R.id.menuChat) {
-            if (!Actvity_Name.equals("com.example.hsai03.activities.ChatActivity")) {
-                Log.i(TAG,"Changing to ChatActivity");
-                Intent intent = new Intent(this.getApplicationContext(), ChatActivity.class);
+            if (!(this instanceof ChatActivity)) {
+                Log.i(TAG, "Changing to ChatActivity");
+                Intent intent = new Intent(this, ChatActivity.class);
                 startActivity(intent);
             }
         } else if (itemId == R.id.menuExit) {

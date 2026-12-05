@@ -26,6 +26,7 @@ import com.example.hsai03.GeminiManager;
 import com.example.hsai03.LoadingDialog;
 import com.example.hsai03.MasterActivity;
 import com.example.hsai03.R;
+import com.example.hsai03.Utils;
 
 import java.io.File;
 import java.io.IOException;
@@ -66,6 +67,13 @@ public class PhotoActivity extends MasterActivity {
                         Log.i(TAG, "Image request returned OK");
                         Bitmap imageBitmap = BitmapFactory.decodeFile(imagePath);
                         iV.setImageBitmap(imageBitmap);
+
+                        if (!Utils.isNetworkAvailable(PhotoActivity.this)) {
+                            Log.e(TAG, "textPrompt/ No internet connection");
+                            tVRecipe.setText("Error: No internet connection");
+                            return;
+                        }
+
                         loadingDialog.show("Sent Prompt", "Waiting for response...");
                         String prompt = getString(R.string.PHOTO_PROMPT);
                         geminiManager.sendTextWithPhotoPrompt(prompt, imageBitmap,

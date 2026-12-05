@@ -88,6 +88,12 @@ public class FileActivity extends MasterActivity {
                                     return;
                                 }
 
+                                if (!Utils.isNetworkAvailable(FileActivity.this)) {
+                                    Log.e(TAG, "filePrompt/ No internet connection");
+                                    tVSummary.setText("Error: No internet connection");
+                                    return;
+                                }
+
                                 loadingDialog.show("Sent Prompt", "Waiting for response...");
                                 String prompt = getString(R.string.FILE_PROMPT);
                                 geminiManager.sendTextWithFilePrompt(prompt, bytes, mimeType,

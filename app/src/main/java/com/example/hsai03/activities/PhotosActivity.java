@@ -25,6 +25,7 @@ import com.example.hsai03.GeminiManager;
 import com.example.hsai03.LoadingDialog;
 import com.example.hsai03.MasterActivity;
 import com.example.hsai03.R;
+import com.example.hsai03.Utils;
 
 import java.io.File;
 import java.io.IOException;
@@ -143,6 +144,11 @@ public class PhotosActivity extends MasterActivity {
      */
     public void photosPrompt(View view) {
         if (photosCount != 0) {
+            if (!Utils.isNetworkAvailable(this)) {
+                Log.e(TAG, "photosPrompt/ No internet connection");
+                tVDetails.setText("Error: No internet connection");
+                return;
+            }
             loadingDialog.show("Sent Prompt", "Waiting for response...");
             String prompt = getString(R.string.PHOTOS_PROMPT) + "\n" +
                     "return the data in the given schema:" +
