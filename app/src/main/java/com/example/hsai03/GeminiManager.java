@@ -28,14 +28,30 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
 
+/**
+ * @author      Levy Albert albert.school2015@gmail.com
+ * @version     1.0
+ * @since       1/12/2026
+ *
+ * This singleton manager class provides a centralized interface for interacting
+ * with the Google Gemini AI model via Firebase AI. It handles preparing and sending
+ * various prompt types—including text, images, and file byte arrays—and asynchronously
+ * delivers responses back to callers via callbacks.
+ */
 public class GeminiManager {
     private final String TAG = "GeminiManager";
-    private static final String MODEL_NAME = "gemini-3.5-flash-lite";
+    private static final String MODEL_NAME = "Gemini-3.5-flash-lite";
     private static boolean appCheckInstalled = false;
     private static volatile GeminiManager instance;
     private final GenerativeModelFutures gemini;
     private final Executor executor;    // The thread through which the answer will arrive
 
+    /**
+     * Private constructor to enforce the singleton pattern.
+     * Initializes Firebase App Check and sets up the GenerativeModelFutures instance.
+     *
+     * @param context The application or activity context.
+     */
     private GeminiManager(Context context) {
         Context appContext = context.getApplicationContext();
         installAppCheck(appContext);
@@ -47,6 +63,12 @@ public class GeminiManager {
         executor = ContextCompat.getMainExecutor(appContext);
     }
 
+    /**
+     * Returns the singleton instance of GeminiManager, creating it if necessary.
+     *
+     * @param context The application or activity context.
+     * @return The singleton GeminiManager instance.
+     */
     public static synchronized GeminiManager getInstance(Context context) {
         if (instance == null) {
             instance = new GeminiManager(context);
@@ -57,7 +79,7 @@ public class GeminiManager {
     /**
      * Sends a text prompt to the Gemini model and receives a text response.
      *
-     * @param prompt   The text prompt to send to the gemini.
+     * @param prompt   The text prompt to send to the Gemini.
      * @param callback The callback to receive the response or error.
      */
     public void sendTextPrompt(String prompt, GeminiCallback callback) {
@@ -298,6 +320,11 @@ public class GeminiManager {
         }, executor);
     }
 
+    /**
+     * Initializes Firebase App Check with the debug provider factory.
+     *
+     * @param context The application context.
+     */
     private static void installAppCheck(Context context) {
         if (appCheckInstalled) {
             return;
